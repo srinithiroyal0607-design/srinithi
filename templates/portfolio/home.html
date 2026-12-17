@@ -1,0 +1,57 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{% if profile %}{{ profile.headline }} — {{ profile.name }}{% else %}Personal portfolio{% endif %}">
+  <title>{% if profile %}{{ profile.name }} | Portfolio{% else %}My Portfolio{% endif %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{% static 'css/style.css' %}" rel="stylesheet">
+</head>
+<body data-bs-spy="scroll" data-bs-target="#mainNav">
+<nav id="mainNav" class="navbar navbar-expand-lg navbar-dark fixed-top">
+ <div class="container"><a class="navbar-brand fw-bold" href="#home">{% if profile %}{{ profile.name }}{% else %}My Portfolio{% endif %}<span>.</span></a>
+ <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu"><span class="navbar-toggler-icon"></span></button>
+ <div class="collapse navbar-collapse" id="navMenu"><ul class="navbar-nav ms-auto">
+ <li class="nav-item"><a class="nav-link" href="#about">About</a></li><li class="nav-item"><a class="nav-link" href="#skills">Skills</a></li>
+ <li class="nav-item"><a class="nav-link" href="#education">Education</a></li><li class="nav-item"><a class="nav-link" href="#projects">Projects</a></li>
+ <li class="nav-item"><a class="nav-link" href="#certificates">Certificates</a></li><li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+ </ul><a class="btn btn-sm btn-accent ms-lg-3" href="/admin/">Admin</a></div></div>
+</nav>
+<header id="home" class="hero-section">
+ <div class="container"><div class="row align-items-center min-vh-100 g-5">
+ <div class="col-lg-7 order-2 order-lg-1"><p class="eyebrow">WELCOME TO MY PORTFOLIO</p>
+ <h1>Hi, I'm <span>{% if profile %}{{ profile.name }}{% else %}Your Name{% endif %}</span></h1>
+ <h2>{% if profile %}{{ profile.headline }}{% else %}Aspiring Developer{% endif %}</h2>
+ <p class="hero-copy">{% if profile and profile.introduction %}{{ profile.introduction|linebreaksbr }}{% else %}Add your introduction from the Django admin panel to make this portfolio yours.{% endif %}</p>
+ <div class="d-flex flex-wrap gap-3 mt-4"><a href="#projects" class="btn btn-accent btn-lg">Explore my work</a>
+ {% if profile and profile.resume %}<a href="{{ profile.resume.url }}" class="btn btn-outline-light btn-lg" target="_blank">Download CV <i class="bi bi-download ms-1"></i></a>{% endif %}</div>
+ <div class="social-row mt-4">{% for link in social_links %}<a href="{{ link.url }}" target="_blank" rel="noopener" aria-label="{{ link.platform }}"><i class="bi bi-link-45deg"></i> {{ link.platform }}</a>{% endfor %}</div>
+ </div><div class="col-lg-5 order-1 order-lg-2 text-center">{% if profile and profile.profile_picture %}<img class="profile-photo" src="{{ profile.profile_picture.url }}" alt="{{ profile.name }}">{% else %}<div class="profile-placeholder"><i class="bi bi-person"></i><small>Upload your profile photo in Admin</small></div>{% endif %}</div>
+ </div></div><a class="scroll-cue" href="#about"><i class="bi bi-arrow-down"></i></a>
+</header>
+<main>
+<section id="about" class="section-pad"><div class="container"><div class="section-heading"><p class="eyebrow">GET TO KNOW ME</p><h2>About <span>Me</span></h2></div>
+ <div class="row justify-content-center"><div class="col-lg-9"><p class="lead about-copy">{% if profile and profile.about %}{{ profile.about|linebreaksbr }}{% else %}Your about section will appear here. Add your background, interests and career goals in the admin panel.{% endif %}</p>
+ {% if profile %}<div class="contact-facts"><span><i class="bi bi-geo-alt"></i> {{ profile.location }}</span><span><i class="bi bi-envelope"></i> {{ profile.email }}</span>{% if profile.available_for_work %}<span class="availability"><i class="bi bi-circle-fill"></i> Available for opportunities</span>{% endif %}</div>{% endif %}
+ </div></div></div></section>
+<section id="skills" class="section-pad section-dark"><div class="container"><div class="section-heading"><p class="eyebrow">WHAT I WORK WITH</p><h2>Technical <span>Skills</span></h2></div>
+ <div class="row g-4">{% for skill in skills %}<div class="col-md-6 col-lg-4"><div class="skill-card"><div class="d-flex justify-content-between"><strong>{{ skill.name }}</strong><span>{{ skill.proficiency }}%</span></div><div class="progress mt-3"><div class="progress-bar" style="width:{{ skill.proficiency }}%"></div></div><small>{{ skill.category }}</small></div></div>{% empty %}<div class="col-12 text-center muted">Add skills in the admin panel.</div>{% endfor %}</div>
+ </div></section>
+<section id="education" class="section-pad"><div class="container"><div class="section-heading"><p class="eyebrow">MY JOURNEY</p><h2>Education & <span>Experience</span></h2></div>
+ <div class="row g-5"><div class="col-lg-6"><h3 class="subheading">Education</h3><div class="timeline">{% for item in education %}<article class="timeline-item"><span class="timeline-period">{{ item.period }}</span><h4>{{ item.qualification }}</h4><p class="accent-text">{{ item.institution }}</p><p>{{ item.description|linebreaksbr }}</p></article>{% empty %}<p class="muted">Add your education in admin.</p>{% endfor %}</div></div>
+ <div class="col-lg-6"><h3 class="subheading">Experience</h3><div class="timeline">{% for item in experiences %}<article class="timeline-item"><span class="timeline-period">{{ item.period }}</span><h4>{{ item.role }}</h4><p class="accent-text">{{ item.organization }}</p><p>{{ item.description|linebreaksbr }}</p></article>{% empty %}<p class="muted">Add internships or experience in admin.</p>{% endfor %}</div></div></div></div></section>
+<section id="projects" class="section-pad section-dark"><div class="container"><div class="section-heading"><p class="eyebrow">SELECTED WORK</p><h2>Featured <span>Projects</span></h2></div>
+ <div class="row g-4">{% for project in projects %}<div class="col-md-6 col-lg-4"><article class="project-card">{% if project.image %}<img src="{{ project.image.url }}" alt="{{ project.title }}" class="project-image">{% else %}<div class="project-image project-placeholder"><i class="bi bi-code-slash"></i></div>{% endif %}<div class="p-4"><small class="accent-text">{{ project.category }}</small><h3>{{ project.title }}</h3><p>{{ project.description|linebreaksbr }}</p><div class="tech-tags">{% if project.technologies %}<span>{{ project.technologies }}</span>{% endif %}</div><div class="d-flex gap-3 mt-3">{% if project.github_url %}<a href="{{ project.github_url }}" target="_blank">GitHub <i class="bi bi-arrow-up-right"></i></a>{% endif %}{% if project.live_url %}<a href="{{ project.live_url }}" target="_blank">Live demo <i class="bi bi-arrow-up-right"></i></a>{% endif %}</div></div></article></div>{% empty %}<div class="col-12 text-center muted">Your projects will appear here after you add them in admin.</div>{% endfor %}</div>
+ </div></section>
+<section id="certificates" class="section-pad"><div class="container"><div class="section-heading"><p class="eyebrow">CONTINUOUS LEARNING</p><h2>Certificates & <span>Achievements</span></h2></div><div class="row g-4">{% for cert in certificates %}<div class="col-md-6 col-lg-4"><div class="certificate-card">{% if cert.image %}<img src="{{ cert.image.url }}" alt="{{ cert.title }}">{% else %}<div class="certificate-icon"><i class="bi bi-award"></i></div>{% endif %}<div class="p-3"><h3>{{ cert.title }}</h3><p>{{ cert.issuer }} {% if cert.issue_date %}· {{ cert.issue_date }}{% endif %}</p>{% if cert.credential_url %}<a href="{{ cert.credential_url }}" target="_blank">View credential <i class="bi bi-arrow-up-right"></i></a>{% endif %}</div></div></div>{% empty %}<p class="text-center muted">Add certificates in admin.</p>{% endfor %}</div></div></section>
+<section id="contact" class="section-pad section-dark"><div class="container"><div class="section-heading"><p class="eyebrow">LET'S CONNECT</p><h2>Contact <span>Me</span></h2><p>Have an opportunity or a project in mind? Send me a message.</p></div><div class="row justify-content-center"><div class="col-lg-8">
+ {% if messages %}{% for message in messages %}<div class="alert alert-info">{{ message }}</div>{% endfor %}{% endif %}
+ <form method="post" action="{% url 'contact' %}" class="contact-form">{% csrf_token %}<div class="row g-3"><div class="col-md-6"><input name="name" class="form-control" placeholder="Your name" required></div><div class="col-md-6"><input type="email" name="email" class="form-control" placeholder="Your email" required></div><div class="col-12"><input name="subject" class="form-control" placeholder="Subject"></div><div class="col-12"><textarea name="message" rows="5" class="form-control" placeholder="Your message" required></textarea></div><div class="col-12"><button class="btn btn-accent btn-lg" type="submit">Send message <i class="bi bi-send ms-1"></i></button></div></div></form>
+ {% if profile %}<p class="text-center mt-4 muted">{% if profile.email %}{{ profile.email }}{% endif %}{% if profile.phone %} · {{ profile.phone }}{% endif %}</p>{% endif %}
+ </div></div></div></section>
+</main>
+<footer><div class="container text-center"><p class="mb-1">{% if profile %}{{ profile.footer_text }}{% else %}Thanks for visiting.{% endif %}</p><small>Built with Django · Bootstrap · SQLite</small><div class="mt-3"><a href="#home">Back to top ↑</a></div></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>
